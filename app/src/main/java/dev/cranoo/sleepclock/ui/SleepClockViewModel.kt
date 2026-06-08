@@ -45,7 +45,7 @@ class SleepClockViewModel : ViewModel() {
         startTimeUpdates()
         startPixelShiftUpdates()
         
-        // fordebug ビルドの場合、起動時にタイマーを開始
+        // 起動時に自動スリープタイマーを開始
         checkAndScheduleHide()
     }
 
@@ -77,6 +77,7 @@ class SleepClockViewModel : ViewModel() {
         }
 
         // 【照度センサーによるスリープ解除】
+        // 画面が非表示の状態で、部屋が明るくなった（10 lux以上）ことを検知したら表示する
         if (!isVisible && lux > 10f) {
             showAndScheduleHide()
         }
@@ -85,12 +86,14 @@ class SleepClockViewModel : ViewModel() {
     fun updateProximitySensor(distance: Float, maxRange: Float) {
         val isNear = distance < maxRange
         if (isNear) {
+            // 近接検知時は強制的に非表示
             isVisible = false
             hideJob?.cancel()
             isBatteryVisible = false
             batteryHideJob?.cancel()
-        } else if (!isVisible && BuildConfig.CLOCK_VISIBLE_DURATION_MS == 0L) {
-            isVisible = true
+        } else if (!isVisible) {
+            // 近接状態でなくなった（Far）かつ現在非表示の場合は再表示し、タイマーを開始
+            showAndScheduleHide()
         }
     }
 
@@ -98,6 +101,8 @@ class SleepClockViewModel : ViewModel() {
         if (batteryLevel != level) {
             batteryLevel = level
             showBatteryTemporarily()
+            // バッテリー残量の変化も「変化」とみなし、スリープタイマーをリセット
+            checkAndScheduleHide()
         }
     }
 
@@ -114,6 +119,7 @@ class SleepClockViewModel : ViewModel() {
         if (!isVisible) {
             isVisible = true
         }
+        // 表示状態を維持するためのタイマーを（再）開始
         checkAndScheduleHide()
     }
 

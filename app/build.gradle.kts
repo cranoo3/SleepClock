@@ -19,16 +19,19 @@ android {
 
     buildTypes {
         debug {
-            buildConfigField("long", "CLOCK_VISIBLE_DURATION_MS", "0L")
+            // 通常ビルド（デバッグ）: 2時間で自動スリープ
+            buildConfigField("long", "CLOCK_VISIBLE_DURATION_MS", "7200000L")
         }
         create("fordebug") {
             initWith(getByName("debug"))
+            // テスト用ビルド: 2秒で自動スリープ
             buildConfigField("long", "CLOCK_VISIBLE_DURATION_MS", "2000L")
             matchingFallbacks += listOf("debug")
         }
         release {
             isMinifyEnabled = false
-            buildConfigField("long", "CLOCK_VISIBLE_DURATION_MS", "0L")
+            // 本番ビルド: 2時間で自動スリープ
+            buildConfigField("long", "CLOCK_VISIBLE_DURATION_MS", "7200000L")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
