@@ -35,7 +35,11 @@ class SleepClockViewModel : ViewModel() {
     var batteryLevel by mutableIntStateOf(100)
         private set
 
+    var isBatteryVisible by mutableStateOf(false)
+        private set
+
     private var hideJob: Job? = null
+    private var batteryHideJob: Job? = null
 
     init {
         startTimeUpdates()
@@ -73,7 +77,6 @@ class SleepClockViewModel : ViewModel() {
         }
 
         // 【照度センサーによるスリープ解除】
-        // 画面が非表示の状態で、部屋が明るくなった（10 lux以上）ことを検知したら表示する
         if (!isVisible && lux > 10f) {
             showAndScheduleHide()
         }
@@ -82,17 +85,20 @@ class SleepClockViewModel : ViewModel() {
     fun updateProximitySensor(distance: Float, maxRange: Float) {
         val isNear = distance < maxRange
         if (isNear) {
-            // 近接検知時は強制的に非表示
             isVisible = false
             hideJob?.cancel()
+            isBatteryVisible = false
+            batteryHideJob?.cancel()
         } else if (!isVisible && BuildConfig.CLOCK_VISIBLE_DURATION_MS == 0L) {
-            // 通常ビルドにおいて、近接状態でなくなった場合は再表示
             isVisible = true
         }
     }
 
     fun updateBatteryLevel(level: Int) {
-        batteryLevel = level
+        if (batteryLevel != level) {
+            batteryLevel = level
+            showBatteryTemporarily()
+        }
     }
 
     fun onMotionDetected() {
@@ -101,6 +107,7 @@ class SleepClockViewModel : ViewModel() {
 
     fun onScreenTapped() {
         showAndScheduleHide()
+        showBatteryTemporarily()
     }
 
     private fun showAndScheduleHide() {
@@ -110,6 +117,15 @@ class SleepClockViewModel : ViewModel() {
         checkAndScheduleHide()
     }
 
+    private fun showBatteryTemporarily() {
+        isBatteryVisible = true
+        batteryHideJob?.cancel()
+        batteryHideJob = viewModelScope.launch {
+            delay(5000) // 5秒間表示
+            isBatteryVisible = false
+        }
+    }
+
     private fun checkAndScheduleHide() {
         val duration = BuildConfig.CLOCK_VISIBLE_DURATION_MS
         if (duration > 0) {
@@ -117,6 +133,7 @@ class SleepClockViewModel : ViewModel() {
             hideJob = viewModelScope.launch {
                 delay(duration)
                 isVisible = false
+                isBatteryVisible = false
             }
         }
     }

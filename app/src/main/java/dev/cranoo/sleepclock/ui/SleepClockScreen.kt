@@ -1,7 +1,10 @@
 package dev.cranoo.sleepclock.ui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -46,14 +49,20 @@ fun SleepClockScreen(viewModel: SleepClockViewModel) {
         ) { visible ->
             if (visible) {
                 Box(modifier = Modifier.fillMaxSize()) {
-                    // バッテリー残量表示（左上）
-                    BatteryIndicator(
-                        level = viewModel.batteryLevel,
-                        alpha = viewModel.alpha,
+                    // バッテリー残量表示（左上）- 条件付き表示
+                    AnimatedVisibility(
+                        visible = viewModel.isBatteryVisible,
+                        enter = fadeIn(animationSpec = tween(1000)),
+                        exit = fadeOut(animationSpec = tween(1000)),
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .padding(24.dp)
-                    )
+                    ) {
+                        BatteryIndicator(
+                            level = viewModel.batteryLevel,
+                            alpha = viewModel.alpha
+                        )
+                    }
 
                     // 時計コンテンツ（中央）
                     ClockContent(
