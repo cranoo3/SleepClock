@@ -8,6 +8,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -34,9 +36,14 @@ fun BatteryIndicator(
                 else -> Color.Green
             }.copy(alpha = alpha)
 
+            // 円の半径をストローク幅の半分だけ内側に寄せて、クリッピングを防ぐ
+            val radius = (size.minDimension - strokeWidth) / 2f
+            
             // 背景の円
             drawCircle(
                 color = color,
+                radius = radius,
+                center = center,
                 style = Stroke(width = strokeWidth)
             )
 
@@ -46,6 +53,11 @@ fun BatteryIndicator(
                 startAngle = -90f,
                 sweepAngle = (level / 100f) * 360f,
                 useCenter = false,
+                topLeft = Offset(
+                    (size.width - radius * 2) / 2f,
+                    (size.height - radius * 2) / 2f
+                ),
+                size = Size(radius * 2, radius * 2),
                 style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
             )
         }

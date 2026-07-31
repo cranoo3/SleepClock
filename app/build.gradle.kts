@@ -9,7 +9,7 @@ android {
 
     defaultConfig {
         applicationId = "dev.cranoo.sleepclock"
-        minSdk = 33
+        minSdk = 30 // Android 11
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
@@ -41,6 +41,8 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+        // Android 11 (API 30) 未満をサポートする場合に備えて coreLibraryDesugaring を検討することも可能ですが、
+        // 今回は API 30 なので java.time はそのままでも概ね動作します。
     }
     buildFeatures {
         compose = true
